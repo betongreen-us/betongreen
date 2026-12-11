@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#030504"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* ligas: bandera + nombre (como la casa) */
 #bogLeagues .lp-c{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:11px;row-gap:1px;align-items:center;text-align:left;padding:14px 14px}
 #bogLeagues .lp-f{grid-row:1/3;font-size:28px}
@@ -2461,7 +2462,13 @@ const BAKED2 = [["Bundesliga","2026-12-11","14:30","Hamburg","Schalke 04",1.67,1
     // atributos
     'Anotar en mi bankroll': 'Log in my bankroll', 'Análisis del partido': 'Match analysis', 'Buscar': 'Search', 'Buscar hablando': 'Search by voice', 'Cerrar': 'Close', 'El gato de Bet on Green': 'The Bet on Green cat', 'El gato te escucha': 'The cat is listening',
     'Equipo, liga o «el mejor de la Champions»': 'Team, league or "best Champions match"', 'Mantén apretado para hablar': 'Hold to talk', 'O escríbelo aquí…': 'Or type it here…', 'Ocultar avisos': 'Hide alerts', 'Perfil y ajustes': 'Profile and settings', 'Qué opina el gato': 'What the cat thinks', 'Hablar': 'Talk',
-    'El gato aprieta el botón': 'The cat presses the button'
+    'El gato aprieta el botón': 'The cat presses the button',
+    'Avisos en el teléfono': 'Phone alerts', 'Activar': 'Turn on', 'Probar': 'Test', 'Activando…': 'Turning on…',
+    'Ábrela en betongreen-us.github.io para activarlos': 'Open it at betongreen-us.github.io to turn them on',
+    'En iPhone: Compartir › Agregar a pantalla de inicio, ábrela desde el ícono y actívalos aquí': 'On iPhone: Share › Add to Home Screen, open it from the icon and turn them on here',
+    'Este navegador no los permite': 'This browser does not support them', 'Bloqueados: actívalos en Ajustes › Notificaciones': 'Blocked: turn them on in Settings › Notifications',
+    'Resumen del día y aviso 30 min antes de los picks fuertes': 'Daily summary and a heads-up 30 min before the strongest picks',
+    'Activos · resumen del día y aviso 30 min antes': 'On · daily summary and a heads-up 30 min before', 'No se pudo activar. Inténtalo otra vez': 'Could not turn on. Try again'
   };
   const DIAS = { Lun: 'Mon', Mar: 'Tue', 'Mié': 'Wed', Jue: 'Thu', Vie: 'Fri', 'Sáb': 'Sat', Dom: 'Sun' };
   const MES = { ene: 'Jan', feb: 'Feb', mar: 'Mar', abr: 'Apr', may: 'May', jun: 'Jun', jul: 'Jul', ago: 'Aug', sep: 'Sep', oct: 'Oct', nov: 'Nov', dic: 'Dec' };
@@ -3199,6 +3206,7 @@ class Component extends PC {
       <div style="display:flex;align-items:center;gap:12px"><span style="width:52px;height:52px;border-radius:50%;background:#12301f;border:1.5px solid #1dff8a;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#1dff8a">C</span><div><span style="display:block;font-size:17px;font-weight:800">Carlos</span><span style="font-size:12px;color:#8fa196">Plan Pro · 1 unidad = $10</span></div></div>
       <div style="border-radius:16px;border:1px solid #1d2a23;background:#111814;overflow:hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px"><span><b style="display:block;font-size:14px">${v.txOyeRow}</b><span style="font-size:12px;color:#8fa196">${v.txOyeRowS}</span></span><span style="font-size:13px;color:#1dff8a;font-weight:700">Activo</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid #18211c"><span style="min-width:0"><b style="display:block;font-size:14px">Avisos en el teléfono</b><span style="font-size:12px;color:#8fa196">${v.pushTxt}</span></span>${(v.pushHasBtn) ? html`<button class="tap" onClick="${v.pushGo}" style="flex:none;height:34px;padding:0 14px;border-radius:17px;border:1px solid #2b6a45;background:#10241a;color:#1dff8a;font:700 13px Inter,sans-serif;cursor:pointer">${v.pushBtn}</button>` : null}</div>
         <button class="tap" onClick="${v.toggleLang}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border:0;border-top:1px solid #18211c;background:none;color:#eef4f0;font:inherit;cursor:pointer;text-align:left"><span><b style="display:block;font-size:14px">Idioma · Language</b><span style="font-size:12px;color:#8fa196">Toca para cambiar · Tap to switch</span></span><span style="font-size:13px;color:#1dff8a;font-weight:700">${v.idioma} ⇄</span></button>
         <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-top:1px solid #18211c"><span><b style="display:block;font-size:14px">Ligas favoritas</b><span style="font-size:12px;color:#8fa196">Premier, La Liga, Champions</span></span><span style="color:#73867b">›</span></div>
       </div>
@@ -3647,6 +3655,9 @@ class Component extends PC {
       clearSlip: () => this.setState({ slip: [] }), mainBottom: n > 0 && !scan ? '146px' : '76px', tabs, navIdx: ORD.indexOf(s.tab), navOp: s.tab === 'ia' ? 0 : 1,
       ...(s.lang === 'en' ? { oyeTxt: 'Hey Gato', phQ: 'Team, league or "best Champions match"', phCmd: 'Or type it here…', txBuscaste: 'You searched:', txQuitar: 'Clear ✕', txMiss: 'Not found. Try a team, a league, "corners", "level A" or "best of…".', txCmdMiss: 'I did not catch what to search. Say a league, a team, "parlay" or "the pick".', txNomic: 'No mic access here: type below or tap an idea.', txHabla: 'Talk to Gato', txHablaS: 'Say what you need; Gato presses the button and shows it', idioma: 'English', txOyeRow: 'Hey Gato', txOyeRowS: 'Search by voice' }
         : { oyeTxt: 'Oye gato', phQ: 'Equipo, liga o «el mejor de la Champions»', phCmd: 'O escríbelo aquí…', txBuscaste: 'Buscaste:', txQuitar: 'Quitar ✕', txMiss: 'No encontré eso. Prueba con un equipo, una liga, «córners», «nivel A» o «el mejor de…».', txCmdMiss: 'No encontré qué buscar. Di una liga, un equipo, «combinadita» o «el pick».', txNomic: 'Aquí no hay acceso al micrófono: escribe abajo o toca una idea.', txHabla: 'Háblale al gato', txHablaS: 'Dile lo que buscas; el gato aprieta el botón y te lo muestra', idioma: 'Español', txOyeRow: 'Oye gato', txOyeRowS: 'Micrófono para buscar hablando' }),
+      pushTxt: (() => { const e = window.__pushEstado || 'claude'; return ({ claude: 'Ábrela en betongreen-us.github.io para activarlos', ios: 'En iPhone: Compartir › Agregar a pantalla de inicio, ábrela desde el ícono y actívalos aquí', no: 'Este navegador no los permite', denied: 'Bloqueados: actívalos en Ajustes › Notificaciones', off: 'Resumen del día y aviso 30 min antes de los picks fuertes', on: 'Activos · resumen del día y aviso 30 min antes', busy: 'Activando…', err: 'No se pudo activar. Inténtalo otra vez' })[e] || ''; })(),
+      pushBtn: (() => { const e = window.__pushEstado || 'claude'; return e === 'off' || e === 'err' ? 'Activar' : e === 'on' ? 'Probar' : ''; })(), pushHasBtn: ['off', 'err', 'on'].includes(window.__pushEstado || ''), pushOn: window.__pushEstado === 'on',
+      pushGo: () => { const f = window.__pushEstado === 'on' ? window.bogPushProbar : window.bogPushActivar; if (f) { window.__pushEstado = window.__pushEstado === 'on' ? 'on' : 'busy'; this.forceUpdate(); f().then(() => this.forceUpdate()); } },
       toggleLang: () => { const l = s.lang === 'en' ? 'es' : 'en'; try { localStorage.setItem('bogLang', l); } catch (e) {} this.setState({ lang: l }); try { window.bogLang && window.bogLang(l); } catch (e) {} },
       q: s.q, hasQ: !!s.q, qMiss: !!s.qMiss, onQ: (e) => { this.qVal = e && e.target ? e.target.value : ''; }, onQKey: (e) => { if (e && e.key === 'Enter') { const t = this.qVal; e.target.blur && e.target.blur(); this.buscar(t); } }, qGo: () => this.buscar(this.qVal),
       clearQ: () => { this.qVal = ''; this.setState({ q: '', qMiss: false, mk: null, soloA: false, focus: null }); },
@@ -3726,6 +3737,45 @@ async function cargar(intento) {
   if ((intento || 0) < 5) setTimeout(() => cargar((intento || 0) + 1), 30000);
 }
 cargar(0);
+// ===== Avisos en el teléfono (Web Push): solo fuera de Claude =====
+(function () {
+  const VAPID = "BNMnMrvvyWvxkiSDwdWFPZwOBVZjSaivksykFXZBy89o5JuHLY9bcmoPucLuHqwBDO2WjkHrDytxaDguPldn84I";
+  const enClaude = /claude/i.test(location.hostname);
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const standalone = window.matchMedia && matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const soporta = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const k8 = (b64) => { const p = "=".repeat((4 - b64.length % 4) % 4), r = atob((b64 + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
+  const lang = () => { try { return localStorage.getItem("bogLang") || "es"; } catch (e) { return "es"; } };
+  const repinta = () => { try { comp && comp.forceUpdate(); } catch (e) {} };
+  let reg = null;
+  async function estado() {
+    if (enClaude) return "claude";
+    if (!soporta) return ios && !standalone ? "ios" : "no";
+    if (Notification.permission === "denied") return "denied";
+    try { reg = reg || await navigator.serviceWorker.register("sw.js"); const s = await reg.pushManager.getSubscription(); if (s && Notification.permission === "granted") { guardar(s); return "on"; } } catch (e) {}
+    return "off";
+  }
+  async function guardar(s) {
+    try { await fetch(SB2 + "rpc/guardar_push", { method: "POST", headers: { apikey: SK2, "Content-Type": "application/json" }, body: JSON.stringify({ p_sub: s.toJSON(), p_lang: lang() }) }); } catch (e) {}
+  }
+  window.bogPushProbar = async function () {
+    try { reg = reg || await navigator.serviceWorker.ready; const s = await reg.pushManager.getSubscription(); if (!s) return;
+      await guardar(s);
+      await fetch("https://yxiorvpltxrjeyuzvhtd.supabase.co/functions/v1/avisos-push?modo=prueba", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: s.endpoint }) }); } catch (e) {}
+  };
+  window.bogPushActivar = async function () {
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { window.__pushEstado = perm === "denied" ? "denied" : "off"; return; }
+      reg = reg || await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
+      let s = await reg.pushManager.getSubscription();
+      if (!s) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k8(VAPID) });
+      await guardar(s); window.__pushEstado = "on"; await window.bogPushProbar();
+    } catch (e) { window.__pushEstado = "err"; }
+  };
+  window.__pushEstado = enClaude ? "claude" : "off";
+  estado().then((e) => { window.__pushEstado = e; repinta(); });
+})();
 // primera vez: elegir idioma (Español / English); luego se cambia en Perfil
 (function () {
   let ya = null; try { ya = localStorage.getItem("bogLang"); } catch (e) {}
