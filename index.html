@@ -2412,7 +2412,7 @@ setInterval(()=>{marks();opina()},2500);
 <style>
 body.v2{overflow:hidden;background:#050807}
 body.v2>*:not(#bog2):not(.sheet):not(script):not(style):not(link){display:none!important}
-#bog2{position:fixed;inset:0;z-index:40;background:#050807}
+#bog2{position:fixed;inset:0;z-index:40;background:#050807;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 #shIA,#shBk{z-index:2000!important}
 .b2load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#9fb3a7;font:14px Inter,sans-serif;text-align:center;padding:24px}
 .b2load img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid #1dff8a;box-shadow:0 0 30px rgba(29,255,138,.4)}
