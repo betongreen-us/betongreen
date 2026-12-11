@@ -2763,9 +2763,32 @@ class Component extends PC {
     
     ${(v.isRecord) ? html`
       <div class="view st ${v.dirCls}" style="padding:16px;display:flex;flex-direction:column;gap:14px">
-        <h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.4px">Récord verificado</h1>
+        <div><h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.4px">Récord verificado</h1><span style="font-size:12px;color:#8fa196">${v.recGen} · cada pick se marca con el resultado real</span></div>
+        <section style="position:relative;overflow:hidden;border-radius:20px;border:1px solid #245c3c;background:radial-gradient(120% 140% at 100% 0%,#14402a,#0b120e 60%);padding:18px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px">
+            <div><span style="display:block;font-size:12px;font-weight:700;color:#1dff8a">PICK DEL GATO · 60 DÍAS</span><span class="num" style="display:block;font-size:46px;font-weight:800;line-height:1;letter-spacing:-1px">${v.recPct}%</span><span style="font-size:13px;color:#cfe0d6">${v.recOk} de ${v.recN} se cumplieron</span></div>
+            <div style="text-align:right"><span style="display:block;font-size:11px;color:#8fa196">el gato decía</span><span class="num" style="font-size:22px;font-weight:700;color:#cfe0d6">${v.recDijo}%</span></div>
+          </div>
+          <div style="position:relative;height:10px;border-radius:5px;background:#1a2a21"><div style="height:100%;width:${v.recW};background:#1dff8a;border-radius:5px;animation:fill .9s ease-out both"></div><span style="position:absolute;top:-4px;bottom:-4px;left:${v.recDW};width:2px;background:#fff"></span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div style="border-radius:12px;background:rgba(0,0,0,.35);padding:10px 12px"><span style="display:block;font-size:11px;color:#8fa196">Últimos 7 días</span><span class="num" style="font-size:17px;font-weight:700">${v.rec7}</span> <span style="font-size:12px;color:#1dff8a">${v.rec7p}</span></div>
+            <div style="border-radius:12px;background:rgba(0,0,0,.35);padding:10px 12px"><span style="display:block;font-size:11px;color:#8fa196">Últimos 30 días</span><span class="num" style="font-size:17px;font-weight:700">${v.rec30}</span> <span style="font-size:12px;color:#1dff8a">${v.rec30p}</span></div>
+          </div>
+        </section>
+        ${(v.hasUlt) ? html`
+        <section style="border-radius:18px;border:1px solid #1d2a23;background:#111814;padding:14px 14px 6px;display:flex;flex-direction:column">
+          <div style="padding:0 2px 8px"><span style="display:block;font-size:15px;font-weight:700">Últimos picks del gato</span><span style="font-size:12px;color:#8fa196">Lo que dijo y lo que pasó</span></div>
+          ${(v.recUlt || []).map((u) => html`
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid #18211c">
+              <span style="flex:none;width:26px;height:26px;border-radius:50%;background:${u.mbg};color:${u.mc};display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900">${u.mark}</span>
+              <div style="flex:1;min-width:0"><span style="display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.linea}</span><span style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#8fa196;white-space:nowrap;overflow:hidden"><span style="flex:none;width:14px;height:10px;border-radius:2px;background:${u.flag}"></span><span style="overflow:hidden;text-overflow:ellipsis">${u.par}</span></span></div>
+              <div style="flex:none;text-align:right"><span class="num" style="display:block;font-size:13px;font-weight:700">${u.p}</span><span style="font-size:10.5px;color:#6f8277">${u.dia}</span></div>
+            </div>
+          `)}
+        </section>
+        ` : null}
         <section style="border-radius:18px;border:1px solid #1d2a23;background:#111814;padding:16px;display:flex;flex-direction:column;gap:14px">
-          <div><span style="display:block;font-size:15px;font-weight:700">¿Dice la verdad el gato?</span><span style="font-size:12px;color:#8fa196">4,147 líneas liquidadas · últimos 60 días</span></div>
+          <div><span style="display:block;font-size:15px;font-weight:700">¿Dice la verdad el gato?</span><span style="font-size:12px;color:#8fa196">${v.recLineas} · la raya blanca es lo que dijo</span></div>
           ${(v.cal || []).map((b) => html`
             <div style="display:flex;flex-direction:column;gap:6px">
               <div style="display:flex;justify-content:space-between;font-size:13px"><span>Dijo ${b.r} <span style="color:#6f8277">· ${b.n}</span></span><span class="num" style="font-weight:700;color:#1dff8a">${b.real}% se cumplió</span></div>
@@ -2773,8 +2796,22 @@ class Component extends PC {
             </div>
           `)}
         </section>
+        <section style="border-radius:18px;border:1px solid #1d2a23;background:#111814;padding:14px 14px 6px;display:flex;flex-direction:column">
+          <div style="padding:0 2px 8px"><span style="display:block;font-size:15px;font-weight:700">Por liga</span><span style="font-size:12px;color:#8fa196">Se cumplió · decía · picks del gato</span></div>
+          ${(v.recLigas || []).map((l) => html`
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid #18211c">
+              <span style="flex:none;width:22px;height:15px;border-radius:3px;background:${l.flag}"></span>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px"><span style="font-size:13.5px;font-weight:700">${l.name} <span style="font-weight:400;font-size:11px;color:#6f8277">· ${l.n}</span></span><div style="position:relative;height:6px;border-radius:3px;background:#1a2a21"><div style="height:100%;width:${l.realW};background:${l.col};border-radius:3px"></div><span style="position:absolute;top:-3px;bottom:-3px;left:${l.expW};width:2px;background:#fff"></span></div></div>
+              <div style="flex:none;width:86px;text-align:right"><span class="num" style="font-size:15px;font-weight:700;color:${l.col}">${l.real}%</span> <span style="font-size:11px;color:#6f8277">/${l.dijo}</span><span style="display:block;font-size:10.5px;color:#8fa196">gato ${l.gato}</span></div>
+            </div>
+          `)}
+        </section>
+        <section style="border-radius:18px;border:1px solid #3a2a14;background:#15110a;padding:16px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><span style="display:block;font-size:15px;font-weight:700">Combinada del día</span><span style="font-size:12px;color:#8fa196">varias líneas juntas · 60 días</span></div><div style="text-align:right"><span class="num" style="font-size:24px;font-weight:800;color:#ffcf7a">${v.recCombP}%</span><span style="display:block;font-size:11px;color:#8fa196">${v.recComb} · decía ${v.recCombD}%</span></div></div>
+          <span style="font-size:12px;color:#d9c9a8;line-height:1.45">${v.recCombNota}</span>
+        </section>
         <section style="border-radius:18px;border:1px solid #1d2a23;background:#111814;padding:16px;display:flex;flex-direction:column;gap:12px">
-          <div><span style="display:block;font-size:15px;font-weight:700">Por nivel de confianza</span><span style="font-size:12px;color:#8fa196">${v.tierNote}</span></div>
+          <div><span style="display:block;font-size:15px;font-weight:700">Por nivel de confianza</span><span style="font-size:12px;color:#8fa196">${v.tierNote} · en vivo desde ahora</span></div>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
             ${(v.tiers || []).map((t) => html`
               <div style="border-radius:14px;padding:12px 10px;background:${t.bg};border:1px solid ${t.border};display:flex;flex-direction:column;gap:4px">
@@ -2786,10 +2823,7 @@ class Component extends PC {
           </div>
           <span style="font-size:11.5px;color:#6f8277">Nivel A: el modelo da 80%+ y la forma reciente lo confirma. Nivel C: el modelo lo ve, pero la realidad reciente no.</span>
         </section>
-        <section style="border-radius:18px;border:1px solid #1d2a23;background:#111814;padding:16px;display:flex;justify-content:space-between;align-items:center">
-          <div><span style="display:block;font-size:15px;font-weight:700">Pick del gato</span><span style="font-size:12px;color:#8fa196">últimos 30 días</span></div>
-          <span class="num" style="font-size:28px;font-weight:700">16 de 20</span>
-        </section>
+        <span style="font-size:11.5px;color:#6f8277;text-align:center;padding:2px 10px 8px">Probabilidades, no garantías. Toda apuesta es riesgo; juega solo lo que puedas perder.</span>
       </div>
     ` : null}
   </main>
@@ -3488,7 +3522,26 @@ class Component extends PC {
       combo, comboP: CO.p ? Math.round(CO.p * 100) + '%' : '—', comboOdds: CO.p ? 'cuota justa ≈ ' + am(CO.p) : '', addCombo: () => this.setState({ slip: comboIn ? s.slip.filter((x) => !combo.some((c) => c.id === x.id)) : s.slip.filter((x) => !combo.some((c) => c.id === x.id)).concat(combo.map((c) => ({ id: c.id, p: c.p }))) }),
       comboBtn: comboIn ? 'En tu boleto ✓' : 'Agregar al boleto', soon, rows, leagues, days, hasRows: rows.length > 0, noRows: rows.length === 0 && s.liga !== 'ucl', isUcl: s.liga === 'ucl' && rows.length === 0, nRows: rows.length + (rows.length === 1 ? ' partido' : ' partidos'),
       avisoLabel: s.avisoUcl ? 'Te aviso en enero ✓' : 'Avísame cuando salgan los picks', aviso: () => this.setState({ avisoUcl: !s.avisoUcl }),
-      cal: [{ r: '80%+', n: '549 líneas', real: 81, realW: '81%', expW: '83%' }, { r: '70–79%', n: '1,861 líneas', real: 76, realW: '76%', expW: '75%' }, { r: '60–69%', n: '1,659 líneas', real: 67, realW: '67%', expW: '67%' }],
+      cal: (() => { const R = window.REC; if (!R || !R.cal) return [{ r: '80%+', n: '549 líneas', real: 81, realW: '81%', expW: '83%' }, { r: '70–79%', n: '1,861 líneas', real: 76, realW: '76%', expW: '75%' }, { r: '60–69%', n: '1,659 líneas', real: 67, realW: '67%', expW: '67%' }]; return R.cal.map((c) => ({ r: c[0], n: c[1].toLocaleString('en-US') + ' líneas', real: c[3], realW: c[3] + '%', expW: c[2] + '%', dijo: c[2] })); })(),
+      ...(() => {
+        const R = window.REC || {}, g = R.gato || [271, 219, 124, 104, 26, 22, 83], pc = (a, b) => (b ? Math.round(100 * a / b) : 0);
+        const LKX = { 'La Liga': 'laliga', 'Premier League': 'premier', 'Serie A': 'seriea', 'Bundesliga': 'bundesliga', 'Ligue 1': 'ligue1', 'MLS': 'mls', 'Liga MX': 'ligamx', 'Champions League': 'ucl', 'Brasileirão': 'brasil' };
+        const fl = (l) => flags[LKX[l]] || 'radial-gradient(circle at 50% 50%,#1b3fa0 0 22%,transparent 23%),linear-gradient(135deg,#009c3b 0 25%,#ffdf00 25% 75%,#009c3b 75%)';
+        const corto = { 'Premier League': 'Premier', 'Champions League': 'Champions' };
+        const gen = R.generado ? new Date(R.generado) : null;
+        const lineasN = (R.lineas || 4079).toLocaleString('en-US');
+        const comb = R.comb || [96, 53, 61];
+        return {
+          recPct: pc(g[1], g[0]), recOk: g[1], recN: g[0], recDijo: g[6] || 83, recW: pc(g[1], g[0]) + '%', recDW: (g[6] || 83) + '%',
+          rec30: g[3] + ' de ' + g[2], rec30p: pc(g[3], g[2]) + '%', rec7: g[5] + ' de ' + g[4], rec7p: pc(g[5], g[4]) + '%',
+          recGen: gen ? 'Se actualiza solo cada mañana · ' + gen.toLocaleDateString('es-US', { day: 'numeric', month: 'short' }) : 'Se actualiza solo cada mañana',
+          recLineas: lineasN + ' líneas liquidadas · últimos 60 días',
+          recLigas: (R.ligas || []).map((x) => ({ name: corto[x[0]] || x[0], flag: fl(x[0]), real: x[3], dijo: x[2], n: x[1].toLocaleString('en-US'), gato: x[4] ? x[5] + '/' + x[4] : '—', realW: x[3] + '%', expW: x[2] + '%', col: x[3] >= x[2] ? '#1dff8a' : '#ffcf7a' })),
+          recUlt: (R.ult || []).map((u) => { const m = { lk: LKX[u[1]] }; let L; try { L = this.lab(u[4], u[5], m)[0]; } catch (e) { L = u[5]; } return { flag: fl(u[1]), par: u[2] + ' vs ' + u[3], linea: L, p: u[6] + '%', dia: DN[u[0]], ok: !!u[7], mark: u[7] ? '✓' : '✗', mc: u[7] ? '#03140a' : '#fff', mbg: u[7] ? '#1dff8a' : '#ff4d5e' }; }),
+          hasUlt: !!(R.ult && R.ult.length),
+          recComb: comb[1] + ' de ' + comb[0], recCombP: pc(comb[1], comb[0]), recCombD: comb[2], recCombNota: pc(comb[1], comb[0]) + 2 < comb[2] ? 'Aquí el gato fue más optimista de la cuenta: decía ' + comb[2] + '% y salió ' + pc(comb[1], comb[0]) + '%. Por eso la combinadita apunta a ~58% y no más.' : 'Se cumplió como decía el gato.'
+        };
+      })(),
       tiers: TIERS.map((t) => ({ ...t, c: t.k === 'A' ? G : CB[t.k][1], bg: t.k === 'A' ? '#0f2a1b' : '#0f1512', border: t.k === 'A' ? '#245c3c' : '#1f2b24' })), tierNote: 'Backtest 2025/26 · Premier, Serie A y Bundesliga',
       hasMatch: !!d, d: d || {}, byeCls: s.bye ? 'bye' : '', closeMatch: () => this.closeMatch(), segIdx: s.seg, segs, segRes: s.seg === 0, segMk: s.seg === 1, segForma: s.seg === 2, segGatoOn: s.seg === 3, segGato: () => this.setState({ seg: 3 }),
       hasSlip: n > 0 && !scan && !s.cmd, slipN: n, slipLabel: n === 1 ? 'línea en el boleto' : 'líneas en el boleto', slipP: Math.round(pj * 100), slipOdds: am(pj), slipBottom: d ? '16px' : '84px',
@@ -3545,6 +3598,18 @@ async function vivo() {
   try { const r = await fetch("data/partidos.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) { const j = await r.json(); const d = Array.isArray(j) ? j : j.d; if (Array.isArray(d) && d.length) return { d, gen: j.generado || "" }; } } catch (e) {}
   return { err: "sin archivo" };
 }
+window.REC = {"cal": [["80%+", 549, 83, 81], ["70–79%", 1866, 75, 76], ["60–69%", 1664, 67, 67]], "ult": [["2026-12-06", "MLS", "Charlotte FC", "FC Cincinnati", "goles_equipo", "Charlotte FC over 0.5", 88, true], ["2026-12-06", "Ligue 1", "Marseille", "Nice", "goles_equipo", "Marseille over 0.5", 87, true], ["2026-12-06", "Bundesliga", "Elversberg", "Stuttgart", "goles_2t", "Over 0.5 2T", 87, true], ["2026-12-06", "MLS", "Vancouver Whitecaps", "San Jose Earthquakes", "goles_2t", "Over 0.5 2T", 85, true], ["2026-12-06", "MLS", "FC Dallas", "St. Louis CITY SC", "goles_equipo", "FC Dallas over 0.5", 84, false], ["2026-12-06", "Ligue 1", "Rennes", "Brest", "goles_equipo", "Rennes over 0.5", 83, true], ["2026-12-06", "La Liga", "Ath Madrid", "Betis", "goles_equipo", "Ath Madrid over 0.5", 83, true], ["2026-12-06", "La Liga", "Ath Bilbao", "Real Madrid", "goles_equipo", "Real Madrid over 0.5", 83, true], ["2026-12-06", "Bundesliga", "Schalke 04", "Dortmund", "goles_equipo", "Dortmund over 0.5", 82, true], ["2026-12-06", "Premier League", "Newcastle", "Sunderland", "goles_equipo", "Newcastle over 0.5", 81, false], ["2026-12-06", "Ligue 1", "Troyes", "Lyon", "goles_2t", "Over 0.5 2T", 78, true], ["2026-12-06", "La Liga", "Osasuna", "Elche", "goles_2t", "Over 0.5 2T", 78, true], ["2026-12-06", "Premier League", "Tottenham", "Arsenal", "corners_equipo", "Arsenal over 2.5", 77, true], ["2026-12-06", "Premier League", "Everton", "Fulham", "goles_2t", "Over 0.5 2T", 72, true]], "comb": [96, 53, 61], "gato": [271, 219, 124, 104, 26, 22, 83], "ligas": [["MLS", 925, 73, 71, 35, 31], ["Brasileirão", 686, 72, 74, 42, 36], ["Liga MX", 643, 72, 74, 49, 36], ["Premier League", 515, 73, 75, 41, 32], ["La Liga", 468, 73, 74, 44, 34], ["Bundesliga", 440, 74, 71, 37, 31], ["Ligue 1", 402, 73, 71, 23, 19]], "lineas": 4079, "generado": "2026-12-11T19:44:03.667278+00:00"};
+async function record() {
+  let R = null;
+  if (!/claude/i.test(location.hostname)) {
+    try { const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 6000);
+      const r = await fetch(SB2 + "rpc/app_record", { method: "POST", signal: ac.signal, headers: { apikey: SK2, "Content-Type": "application/json" }, body: "{}" }); clearTimeout(tm);
+      if (r.ok) R = await r.json(); } catch (e) {}
+  }
+  if (!R) { try { const r = await fetch("data/record.json?t=" + Date.now(), { cache: "no-store" }); if (r.ok) R = await r.json(); } catch (e) {} }
+  if (R && R.gato) { window.REC = R; if (comp) comp.forceUpdate(); }
+}
+record();
 const limpia = (d) => (d || []).filter((r) => Array.isArray(r[14]) && r[14].length && r[5] != null && r[6] != null && r[1] >= D_HOY);
 const host = document.getElementById("bog2");
 document.body.classList.add("v2");
