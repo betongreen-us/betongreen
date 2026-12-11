@@ -3205,14 +3205,14 @@ class Component extends PC {
     try {
       const r = new SR(); r.lang = this.state.lang === 'en' ? 'en-US' : 'es-US'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1; this.rec = r;
       r.onresult = (ev) => { let fin = '', par = ''; for (const x of ev.results) { if (x.isFinal) fin += x[0].transcript; else par += x[0].transcript; } this.parcial = fin + par; this.setCmd({ text: (this.oido + ' ' + this.parcial).trim() }); };
-      r.onerror = (ev) => { if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture')) { this.noMic = true; this.pt && (this.pt.on = false); this.fin(true); this.teclado(); } };
+      r.onerror = (ev) => { if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture')) { this.noMic = true; this.micWhy = ev.error; this.pt && (this.pt.on = false); this.fin(true); this.teclado(); } };
       r.onend = () => {
         this.oido = (this.oido + ' ' + this.parcial).trim(); this.parcial = '';
         if (this.pt && this.pt.on && !this.noMic) { this.arranca(SR); return; } // el teléfono cortó solo: sigue escuchando mientras aprietas
         this.fin(false);
       };
       r.start();
-    } catch (x) { this.noMic = true; this.fin(true); this.teclado(); }
+    } catch (x) { this.noMic = true; this.micWhy = 'start'; this.fin(true); this.teclado(); }
   }
   micMove(e) {
     if (!this.pt || !this.pt.on) return;
@@ -3240,7 +3240,7 @@ class Component extends PC {
     this.setCmd({ hint: '' }); this.runText(t);
   }
   teclado() { if (this.pt) this.pt.on = false; // sin micrófono dentro de la app: abre el teclado para dictar con su micrófono
-    this.setCmd({ mode: 'idle', text: '', hint: '', nomic: true });
+    if (!this.micWhy) this.micWhy = (window.SpeechRecognition || window.webkitSpeechRecognition) ? 'otro' : (/claude/i.test(location.hostname) ? 'claude' : (navigator.standalone ? 'icono' : 'noapi')); this.setCmd({ mode: 'idle', text: '', hint: '', nomic: true, why: this.micWhy });
     const inp = this.pt && this.pt.sec ? this.pt.sec.querySelector('input') : null;
     try { inp && inp.focus(); } catch (x) {}
   }
@@ -3499,7 +3499,7 @@ class Component extends PC {
       cmdListening: (cm.mode === 'listening') || cm.mode === 'hold', cmdLoop: cm.mode !== 'press' && cm.mode !== 'pressed', cmdPress: cm.mode === 'press' || cm.mode === 'pressed', cmdFlash: cm.mode === 'pressed',
       cmdIdle: cm.mode === 'idle' && !cm.text && !cm.nomic, cmdNomic: cm.mode === 'nomic', cmdMiss: !!cm.miss,
       cmdStatus: (s.lang === 'en' ? { listening: 'Listening…', hold: 'Listening… release to send', press: 'Searching…', pressed: 'Searching…', idle: 'Hold the mic and talk', nomic: 'Type what you need' } : { listening: 'Te escucho…', hold: 'Te escucho… suelta para enviar', press: 'Buscando…', pressed: 'Buscando…', idle: 'Mantén apretado el micrófono y habla', nomic: 'Escribe lo que buscas' })[cm.mode] || '', cmdText: cm.text || '', hasCmdText: !!cm.text,
-      sug: SUG.map((t) => ({ t, go: () => this.dictar(t) })), noop: (e) => { try { e.preventDefault(); } catch (x) {} }, micDown: (e) => this.micDown(e), micMove: (e) => this.micMove(e), micUp: () => this.micUp(), micBg: cm.mode === 'hold' ? (cm.cancelar ? '#5a6660' : '#ff4d5e') : G, micScale: cm.mode === 'hold' ? 'scale(1.14)' : 'scale(1)', cmdHold: cm.mode === 'hold', holdOff: cm.mode !== 'hold', cmdHint: cm.hint || '', hasHint: !!cm.hint, holdTime: (() => { const z = Math.max(0, Math.floor(((cm.t || cm.t0 || 0) - (cm.t0 || 0)) / 1000)); return '0:' + String(z).padStart(2, '0'); })(), txSlide: cm.cancelar ? (s.lang === 'en' ? 'Release to cancel' : 'Suelta para cancelar') : (s.lang === 'en' ? '‹ Slide to cancel' : '‹ Desliza para cancelar'), txNomic2: s.lang === 'en' ? 'Your phone does not allow the mic inside this app. Use the 🎤 on your keyboard to dictate and tap send.' : 'Tu teléfono no deja usar el micrófono dentro de esta app. Toca el 🎤 de tu teclado para dictar y luego envía.', cmdNomic2: !!cm.nomic,
+      sug: SUG.map((t) => ({ t, go: () => this.dictar(t) })), noop: (e) => { try { e.preventDefault(); } catch (x) {} }, micDown: (e) => this.micDown(e), micMove: (e) => this.micMove(e), micUp: () => this.micUp(), micBg: cm.mode === 'hold' ? (cm.cancelar ? '#5a6660' : '#ff4d5e') : G, micScale: cm.mode === 'hold' ? 'scale(1.14)' : 'scale(1)', cmdHold: cm.mode === 'hold', holdOff: cm.mode !== 'hold', cmdHint: cm.hint || '', hasHint: !!cm.hint, holdTime: (() => { const z = Math.max(0, Math.floor(((cm.t || cm.t0 || 0) - (cm.t0 || 0)) / 1000)); return '0:' + String(z).padStart(2, '0'); })(), txSlide: cm.cancelar ? (s.lang === 'en' ? 'Release to cancel' : 'Suelta para cancelar') : (s.lang === 'en' ? '‹ Slide to cancel' : '‹ Desliza para cancelar'), txNomic2: (({ claude: 'Dentro de Claude el iPhone no da el micrófono. Ábrela en Safari: betongreen-us.github.io/betongreen', icono: 'Desde el ícono de la pantalla de inicio el iPhone no da el micrófono. Ábrela en Safari.', noapi: 'Este navegador no tiene reconocimiento de voz. Ábrela en Safari o Chrome.', 'not-allowed': 'El micrófono está bloqueado para esta página. En Safari toca «aA» en la barra › Ajustes del sitio web › Micrófono › Permitir, y recarga.', 'service-not-allowed': 'Falta activar el dictado del iPhone: Ajustes › General › Teclado › Activar dictado (y Siri). Luego recarga.', 'audio-capture': 'No encontré el micrófono. Cierra otras apps que lo estén usando y recarga.' })[cm.why] || 'El micrófono no arrancó.') + ' Mientras tanto, usa el 🎤 de tu teclado y envía.' + ' [' + (cm.why || '?') + ']', cmdNomic2: !!cm.nomic,
       onType: (e) => { this.inputVal = e && e.target ? e.target.value : ''; }, onKey: (e) => { if (e && e.key === 'Enter' && this.inputVal.trim()) { const t = this.inputVal; e.target.value = ''; this.inputVal = ''; this.runText(t); } },
       send: () => { if (this.inputVal.trim()) { const t = this.inputVal; this.inputVal = ''; this.runText(t); } },
       hasToast: !!s.toast && !s.cmd && !scan, toast: s.toast || '', closeToast: () => this.setState({ toast: null }),
