@@ -2463,7 +2463,7 @@ const BAKED2 = [["Bundesliga","2026-12-11","14:30","Hamburg","Schalke 04",1.67,1
     'Anotar en mi bankroll': 'Log in my bankroll', 'Análisis del partido': 'Match analysis', 'Buscar': 'Search', 'Buscar hablando': 'Search by voice', 'Cerrar': 'Close', 'El gato de Bet on Green': 'The Bet on Green cat', 'El gato te escucha': 'The cat is listening',
     'Equipo, liga o «el mejor de la Champions»': 'Team, league or "best Champions match"', 'Mantén apretado para hablar': 'Hold to talk', 'O escríbelo aquí…': 'Or type it here…', 'Ocultar avisos': 'Hide alerts', 'Perfil y ajustes': 'Profile and settings', 'Qué opina el gato': 'What the cat thinks', 'Hablar': 'Talk',
     'El gato aprieta el botón': 'The cat presses the button',
-    'Avisos en el teléfono': 'Phone alerts', 'Activar': 'Turn on', 'Probar': 'Test', 'Activando…': 'Turning on…',
+    'Avisos en el teléfono': 'Phone alerts', 'En vivo': 'Live', 'Hoy en juego': 'Today\'s matches', '✓ Se cumplió': '✓ Hit', '✗ No se cumplió': '✗ Missed', 'Se confirma al final': 'Confirmed at full time', 'Por ahora no va': 'Not there yet', 'Por ahora va bien': 'On track so far', 'En juego': 'In play', 'Descanso': 'Half-time', 'Final': 'Full time', 'Falta 1 gol': '1 goal to go', 'Falta 1 córner': '1 corner to go', 'Activar': 'Turn on', 'Probar': 'Test', 'Activando…': 'Turning on…',
     'Ábrela en betongreen-us.github.io para activarlos': 'Open it at betongreen-us.github.io to turn them on',
     'En iPhone: Compartir › Agregar a pantalla de inicio, ábrela desde el ícono y actívalos aquí': 'On iPhone: Share › Add to Home Screen, open it from the icon and turn them on here',
     'Este navegador no los permite': 'This browser does not support them', 'Bloqueados: actívalos en Ajustes › Notificaciones': 'Blocked: turn them on in Settings › Notifications',
@@ -2477,6 +2477,7 @@ const BAKED2 = [["Bundesliga","2026-12-11","14:30","Hamburg","Schalke 04",1.67,1
     [/\b(\d{1,2}) (ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b/g, (m, n, mo) => MES[mo] + ' ' + n],
     [/\b(Lun|Mié|Jue|Vie|Sáb|Dom)\b(?= \d)/g, (m, d) => DIAS[d]],
     [/^Ver análisis de (.+) contra (.+)$/, 'See analysis of $1 vs $2'],
+    [/^Faltan (\d+) goles$/, '$1 goals to go'], [/^Faltan (\d+) córners$/, '$1 corners to go'], [/^Empieza (\d)/, 'Starts $1'], [/(\d+) partidos? ahora/, '$1 live now'], [/(\d+) terminados/, '$1 finished'], [/^Córners (\d+)–(\d+)$/, 'Corners $1–$2'],
     [/Empiezan? en (\d+) min: /g, 'Starts in $1 min: '], [/^Empieza (.+) a las /, '$1 starts at '], [/Lo más firme: /g, 'Strongest: '], [/\bforma (\d+\/\d+)/g, 'form $1'],
     [/^Hoy tienes (\d+) partidos?/, 'You have $1 matches today'], [/^Hoy tienes /, 'Today you have '],
     [/[Gg]oles esperados/g, (m) => m[0] === 'G' ? 'Expected goals' : 'expected goals'], [/goles esp\./g, 'xG'],
@@ -2658,6 +2659,31 @@ class Component extends PC {
           <h1 style="margin:0;font-size:24px;font-weight:800;letter-spacing:-.4px">Hoy</h1>
           <span style="font-size:12.5px;color:#8fa196;text-align:right">${v.hoyTxt} · ${v.nPartidos} esta semana<br /><span style="font-size:11px;color:${v.estadoC}">${v.estadoTxt}</span></span>
         </div>
+
+        
+        ${(v.hasVivo) ? html`
+          <section style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:8px">${(v.vivoLive) ? html`<span class="recdot" style="width:9px;height:9px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 10px #ff4d5e"></span>` : null}<b style="font-size:16px">${v.vivoTit}</b><span style="font-size:12px;color:#8fa196">· ${v.vivoN}</span></div>
+            <div class="scroll" style="display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px">
+              ${(v.vivoCards || []).map((v) => html`
+                <div style="flex:none;width:272px;border-radius:18px;border:1px solid #1f3a2b;background:linear-gradient(160deg,#10221a,#0b110e);padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#8fa196"><span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:11px;border-radius:2px;background:${v.flag}"></span>${v.liga}</span><b class="num" style="color:${v.rc}">${v.reloj}</b></div>
+                  <div style="display:grid;grid-template-columns:1fr auto;row-gap:4px;align-items:center">
+                    <span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.home}</span><b class="num" style="font-size:20px;padding-left:10px">${v.gl}</b>
+                    <span style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.away}</span><b class="num" style="font-size:20px;padding-left:10px">${v.gv}</b>
+                  </div>
+                  <span style="font-size:11px;color:#6f8277;margin-top:-6px">${v.corners}</span>
+                  ${(v.lineas || []).map((l) => html`
+                    <div style="display:flex;flex-direction:column;gap:5px;border-top:1px solid #1b2a22;padding-top:8px">
+                      <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.t}</span><span class="num" style="color:#9fb3a7">${l.p}</span></div>
+                      <span style="align-self:flex-start;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:10px;background:${l.cb};color:${l.cc}">${l.ct}</span>
+                    </div>
+                  `)}
+                </div>
+              `)}
+            </div>
+          </section>
+        ` : null}
 
         
         <section style="position:relative;border-radius:20px;overflow:hidden;border:1px solid #1d2a23;background:#0e1411">
@@ -3269,7 +3295,7 @@ class Component extends PC {
   }
   ab(name, lk) { return this.team(name, lk)[0] || name.slice(0, 3).toUpperCase(); }
   lab(mk, s, m) {
-    const A = (n) => this.ab(n, m.lk), num = (x) => (x.match(/(\d+(?:\.\d+)?)(?!.*\d)/) || [0, ''])[1], up = (x) => Math.floor(parseFloat(x)) + 1;
+    const A = (n) => this.ab(n, m.lk), num = (x) => (x.match(/(?:over|under)\s*(\d+(?:\.\d+)?)/i) || x.match(/(\d+(?:\.\d+)?)(?!.*\d)/) || [0, ''])[1], up = (x) => Math.floor(parseFloat(x)) + 1;
     const T2 = (x) => /2T/.test(x) ? '2.º tiempo' : '1.er tiempo', t2 = (x) => /2T/.test(x) ? '2T' : '1T';
     if (mk === 'btts') return ['Ambos marcan: ' + s, 'Ambos marcan', 'go'];
     if (mk === 'resultado') return [s, 'Gana ' + A(s.replace(/^Gana /, '')), 're'];
@@ -3629,6 +3655,36 @@ class Component extends PC {
       combo, comboP: CO.p ? Math.round(CO.p * 100) + '%' : '—', comboOdds: CO.p ? 'cuota justa ≈ ' + am(CO.p) : '', addCombo: () => this.setState({ slip: comboIn ? s.slip.filter((x) => !combo.some((c) => c.id === x.id)) : s.slip.filter((x) => !combo.some((c) => c.id === x.id)).concat(combo.map((c) => ({ id: c.id, p: c.p }))) }),
       comboBtn: comboIn ? 'En tu boleto ✓' : 'Agregar al boleto', soon, rows, leagues, days, hasRows: rows.length > 0, noRows: rows.length === 0 && s.liga !== 'ucl', isUcl: s.liga === 'ucl' && rows.length === 0, nRows: rows.length + (rows.length === 1 ? ' partido' : ' partidos'),
       avisoLabel: s.avisoUcl ? 'Te aviso en enero ✓' : 'Avísame cuando salgan los picks', aviso: () => this.setState({ avisoUcl: !s.avisoUcl }),
+      ...(() => {
+        const V = window.VIVO && window.VIVO.p ? window.VIVO.p : [];
+        const LKX = { 'La Liga': 'laliga', 'Premier League': 'premier', 'Serie A': 'seriea', 'Bundesliga': 'bundesliga', 'Ligue 1': 'ligue1', 'MLS': 'mls', 'Liga MX': 'ligamx', 'Champions League': 'ucl', 'Brasileirão': 'brasil' };
+        const corto = { 'Premier League': 'Premier', 'Champions League': 'Champions' };
+        const fl = (l) => flags[LKX[l]] || 'radial-gradient(circle at 50% 50%,#1b3fa0 0 22%,transparent 23%),linear-gradient(135deg,#009c3b 0 25%,#ffdf00 25% 75%,#009c3b 75%)';
+        const hora = (iso) => { try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).toLowerCase(); } catch (e) { return ''; } };
+        const unidad = (mk, f) => /corners/.test(mk) ? (f === 1 ? 'córner' : 'córners') : (f === 1 ? 'gol' : 'goles');
+        const chip = (l, x) => {
+          const [mk, , , st, f] = l;
+          if (st === 'ok') return { t: '✓ Se cumplió', c: '#03140a', b: '#1dff8a' };
+          if (st === 'falla') return { t: '✗ No se cumplió', c: '#fff', b: '#c8344a' };
+          if (st === 'pre') return { t: 'Empieza ' + hora(x[9]), c: '#cfe0d6', b: '#1a2520' };
+          if (st === 'pend') return { t: 'Se confirma al final', c: '#cfe0d6', b: '#1a2520' };
+          if (f > 0 && /^(resultado|doble)/.test(mk)) return { t: 'Por ahora no va', c: '#1a1205', b: '#ffcf7a' };
+          if (f === 0) return { t: 'Por ahora va bien', c: '#03140a', b: '#8ff5bf' };
+          if (f > 0) return { t: (f === 1 ? 'Falta 1 ' : 'Faltan ' + f + ' ') + unidad(mk, f), c: '#1a1205', b: '#ffcf7a' };
+          return { t: 'En juego', c: '#1a1205', b: '#ffcf7a' };
+        };
+        const cards = V.map((x) => {
+          const m = { lk: LKX[x[0]] }, est = x[3];
+          const reloj = est === 'in' ? (x[4] === 'HT' ? 'Descanso' : x[4]) : est === 'post' ? 'Final' : hora(x[9]);
+          return {
+            liga: corto[x[0]] || x[0], flag: fl(x[0]), home: x[1], away: x[2], gl: est === 'pre' ? '–' : x[5], gv: est === 'pre' ? '–' : x[6], reloj, live: est === 'in', fin: est === 'post',
+            rc: est === 'in' ? '#ff4d5e' : '#8fa196', corners: x[7] != null && est !== 'pre' ? 'Córners ' + x[7] + '–' + x[8] : '',
+            lineas: (x[10] || []).slice(0, 2).map((l) => { let L; try { L = this.lab(l[0], l[1], m)[0]; } catch (e) { L = l[1]; } const ch = chip(l, x); return { t: (l[5] ? '★ ' : '') + L, p: l[2] + '%', ct: ch.t, cc: ch.c, cb: ch.b }; }),
+          };
+        });
+        const enJuego = V.filter((x) => x[3] === 'in').length;
+        return { vivoCards: cards, hasVivo: cards.length > 0, vivoTit: enJuego ? 'En vivo' : 'Hoy en juego', vivoN: enJuego ? enJuego + (enJuego === 1 ? ' partido ahora' : ' partidos ahora') : cards.filter((c) => c.fin).length + ' terminados', vivoLive: enJuego > 0 };
+      })(),
       cal: (() => { const R = window.REC; if (!R || !R.cal) return [{ r: '80%+', n: '549 líneas', real: 81, realW: '81%', expW: '83%' }, { r: '70–79%', n: '1,861 líneas', real: 76, realW: '76%', expW: '75%' }, { r: '60–69%', n: '1,659 líneas', real: 67, realW: '67%', expW: '67%' }]; return R.cal.map((c) => ({ r: c[0], n: c[1].toLocaleString('en-US') + ' líneas', real: c[3], realW: c[3] + '%', expW: c[2] + '%', dijo: c[2] })); })(),
       ...(() => {
         const R = window.REC || {}, g = R.gato || [271, 219, 124, 104, 26, 22, 83], pc = (a, b) => (b ? Math.round(100 * a / b) : 0);
@@ -3737,6 +3793,16 @@ async function cargar(intento) {
   if ((intento || 0) < 5) setTimeout(() => cargar((intento || 0) + 1), 30000);
 }
 cargar(0);
+// ===== En vivo: marcador y cómo va cada pick (fuera de Claude), cada minuto =====
+(function () {
+  if (/claude/i.test(location.hostname)) return;
+  async function vivoTick() {
+    if (document.hidden) return;
+    try { const r = await fetch("https://yxiorvpltxrjeyuzvhtd.supabase.co/functions/v1/en-vivo", { cache: "no-store" }); if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.p)) { window.VIVO = j; try { comp && comp.forceUpdate(); } catch (e) {} } } } catch (e) {}
+  }
+  vivoTick(); setInterval(vivoTick, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) vivoTick(); });
+})();
 // ===== Avisos en el teléfono (Web Push): solo fuera de Claude =====
 (function () {
   const VAPID = "BNMnMrvvyWvxkiSDwdWFPZwOBVZjSaivksykFXZBy89o5JuHLY9bcmoPucLuHqwBDO2WjkHrDytxaDguPldn84I";
