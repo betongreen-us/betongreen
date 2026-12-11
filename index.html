@@ -3051,7 +3051,7 @@ class Component extends PC {
           <input id="cmdIn" onInput="${v.onType}" onKeyDown="${v.onKey}" placeholder="${v.phCmd}" style="flex:1;height:48px;border-radius:24px;border:1px solid #2b3b32;background:#0d130f;color:#eef4f0;padding:0 16px;font:14.5px Inter,sans-serif;outline:none" />
         </label>
         <button class="tap" onClick="${v.send}" aria-label="Buscar" style="width:44px;height:44px;border-radius:50%;border:1px solid #2b3b32;background:#111813;color:#cfe0d6;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>` : null}
-        <button onPointerDown="${v.micDown}" onPointerMove="${v.micMove}" onPointerUp="${v.micUp}" onPointerCancel="${v.micUp}" onContextMenu="${v.noop}" aria-label="Mantén apretado para hablar" style="position:relative;width:64px;height:64px;border-radius:50%;border:0;background:${v.micBg};color:#03140a;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px rgba(29,255,138,.5);transition:background .2s,transform .18s;transform:${v.micScale};touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">
+        <button onPointerDown="${v.micDown}" onPointerMove="${v.micMove}" onPointerUp="${v.micUp}" onTouchStart="${v.micTouch}" onClick="${v.micClick}" onPointerCancel="${v.micUp}" onContextMenu="${v.noop}" aria-label="Mantén apretado para hablar" style="position:relative;width:64px;height:64px;border-radius:50%;border:0;background:${v.micBg};color:#03140a;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px rgba(29,255,138,.5);transition:background .2s,transform .18s;transform:${v.micScale};touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">
           ${(v.cmdHold) ? html`<span class="rip" style="border-color:#ff4d5e"></span><span class="rip rip2" style="border-color:#ff4d5e"></span>` : null}<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
         </button>
       </div>
@@ -3185,58 +3185,81 @@ class Component extends PC {
     return best;
   }
   // ---------- "Oye gato": voz o texto que maneja la app ----------
-  openCmd() { this.cerrado = false; this.inputVal = ''; this.setState({ cmd: { mode: 'idle', text: '' }, cmdBye: false, match: null }); }
+  openCmd() { try { if (localStorage.getItem('bogTap') === '1') this.tapMode = true; } catch (x) {} this.cerrado = false; this.inputVal = ''; this.setState({ cmd: { mode: 'idle', text: '', tap: !!this.tapMode }, cmdBye: false, match: null }); }
   closeCmd() { this.cerrado = true; if (this.pt) this.pt.on = false; clearInterval(this.reloj); try { this.rec && this.rec.abort(); } catch (e) {} this.setState({ cmd: null }); }
   setCmd(o) { this.setState({ cmd: { ...(this.state.cmd || {}), ...o } }); }
   // ---- micrófono estilo nota de voz: mantén apretado, habla, suelta = enviar; desliza ← = cancelar ----
   micDown(e) {
-    if (this.noMic || !(window.SpeechRecognition || window.webkitSpeechRecognition)) { this.pt = { sec: e.currentTarget.closest ? e.currentTarget.closest('section') : null }; return; }
+    const sec = e.currentTarget.closest ? e.currentTarget.closest('section') : null;
+    if (this.noMic || !(window.SpeechRecognition || window.webkitSpeechRecognition)) { this.pt = { sec }; return; }
+    if (this.tapMode) { this.secMic = sec; return; } // en iPhone: tocar para hablar, tocar para enviar (lo maneja micClick)
     try { e.preventDefault(); e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
-    this.pt = { x: e.clientX, t: Date.now(), on: true, cancel: false, sec: e.currentTarget.closest ? e.currentTarget.closest('section') : null };
+    this.pt = { x: e.clientX, t: Date.now(), on: true, cancel: false, sec };
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR || this.noMic) return;
     try { navigator.vibrate && navigator.vibrate(18); } catch (x) {}
     this.oido = ''; this.parcial = '';
-    this.setCmd({ mode: 'hold', text: '', miss: false, hint: '', cancelar: false, t0: Date.now() });
-    this.reloj = setInterval(() => { if (this.state.cmd && this.state.cmd.mode === 'hold') this.setCmd({ t: Date.now() }); }, 250);
-    this.arranca(SR);
+    this.setCmd({ mode: 'hold', text: '', miss: false, hint: '', cancelar: false, t0: Date.now(), tap: false });
+    clearInterval(this.reloj); this.reloj = setInterval(() => { if (this.state.cmd && this.state.cmd.mode === 'hold') this.setCmd({ t: Date.now() }); }, 250);
+    if (e.pointerType === 'touch') this.esperaTouch = SR; else this.arranca(SR);
   }
+  micTouch() { if (this.esperaTouch && this.pt && this.pt.on) { const SR = this.esperaTouch; this.esperaTouch = null; this.arranca(SR); } }
   arranca(SR) {
     try {
-      const r = new SR(); r.lang = this.state.lang === 'en' ? 'en-US' : 'es-US'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1; this.rec = r;
-      r.onresult = (ev) => { let fin = '', par = ''; for (const x of ev.results) { if (x.isFinal) fin += x[0].transcript; else par += x[0].transcript; } this.parcial = fin + par; this.setCmd({ text: (this.oido + ' ' + this.parcial).trim() }); };
-      r.onerror = (ev) => { if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture')) { this.noMic = true; this.micWhy = ev.error; this.pt && (this.pt.on = false); this.fin(true); this.teclado(); } };
-      r.onend = () => {
-        this.oido = (this.oido + ' ' + this.parcial).trim(); this.parcial = '';
-        if (this.pt && this.pt.on && !this.noMic) { this.arranca(SR); return; } // el teléfono cortó solo: sigue escuchando mientras aprietas
-        this.fin(false);
+      const r = new SR(); r.lang = this.state.lang === 'en' ? 'en-US' : 'es-US'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1; this.rec = r; this.recVivo = true; this.recOk = false;
+      r.onresult = (ev) => { this.recOk = true; let fin = '', par = ''; for (const x of ev.results) { if (x.isFinal) fin += x[0].transcript; else par += x[0].transcript; } this.parcial = fin + par; this.setCmd({ text: (this.oido + ' ' + this.parcial).trim() }); };
+      r.onerror = (ev) => {
+        const er = ev && ev.error;
+        if (er === 'not-allowed' || er === 'service-not-allowed' || er === 'audio-capture') {
+          this.recMalo = true;
+          if (!this.tapMode && er !== 'audio-capture') { // Safari del iPhone no deja arrancar al poner el dedo: pasa a tocar-hablar-tocar
+            this.tapMode = true; try { localStorage.setItem('bogTap', '1'); } catch (x) {} if (this.pt) this.pt.on = false; clearInterval(this.reloj);
+            this.setCmd({ mode: 'idle', text: '', tap: true, hint: this.state.lang === 'en' ? 'On this iPhone: tap the mic once to talk, tap again to send' : 'En este iPhone: toca el micrófono una vez para hablar y otra vez para enviar' });
+            return;
+          }
+          this.noMic = true; this.micWhy = er; if (this.pt) this.pt.on = false; clearInterval(this.reloj); this.teclado();
+        }
       };
-      r.start();
-    } catch (x) { this.noMic = true; this.micWhy = 'start'; this.fin(true); this.teclado(); }
+      r.onend = () => {
+        this.recVivo = false;
+        this.oido = (this.oido + ' ' + this.parcial).trim(); this.parcial = '';
+        if (this.recMalo) { this.recMalo = false; this.oido = ''; return; }
+        if (this.pt && this.pt.on) return; // aún tienes el dedo (o no has vuelto a tocar): se envía al soltar
+        this.fin();
+      };
+      this.recMalo = false; r.start();
+    } catch (x) { this.noMic = true; this.micWhy = 'start'; this.teclado(); }
+  }
+  micClick() {
+    if (!this.tapMode || this.noMic) return;
+    const cm = this.state.cmd || {};
+    if (cm.mode === 'hold') { if (this.pt) this.pt.on = false; if (this.recVivo) { try { this.rec.stop(); } catch (x) { this.fin(); } } else this.fin(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    this.pt = { on: true, cancel: false, tap: true, sec: this.secMic };
+    this.oido = ''; this.parcial = '';
+    this.setCmd({ mode: 'hold', text: '', miss: false, hint: '', cancelar: false, t0: Date.now(), tap: true });
+    clearInterval(this.reloj); this.reloj = setInterval(() => { if (this.state.cmd && this.state.cmd.mode === 'hold') this.setCmd({ t: Date.now() }); }, 250);
+    this.arranca(SR);
   }
   micMove(e) {
-    if (!this.pt || !this.pt.on) return;
+    if (!this.pt || !this.pt.on || this.pt.tap) return;
     const dx = e.clientX - this.pt.x, c = dx < -70;
     if (c !== this.pt.cancel) { this.pt.cancel = c; this.setCmd({ cancelar: c }); }
   }
   micUp() {
     if (this.noMic || !(window.SpeechRecognition || window.webkitSpeechRecognition)) { this.noMic = true; this.teclado(); return; } // el iPhone solo abre el teclado al soltar
-    if (!this.pt || !this.pt.on) return;
-    this.pt.on = false;
-    const corto = Date.now() - this.pt.t < 350;
-    if (corto) this.pt.cancel = true;
-    this.pt.corto = corto;
-    try { this.rec && this.rec.stop(); } catch (x) { this.fin(false); }
+    if (this.tapMode || !this.pt || !this.pt.on || this.pt.tap) return;
+    this.pt.on = false; this.esperaTouch = null;
+    if (Date.now() - this.pt.t < 350) { this.pt.cancel = true; this.pt.corto = true; }
+    if (this.recVivo) { try { this.rec.stop(); } catch (x) { this.fin(); } } else this.fin();
   }
-  fin(silencio) {
+  fin() {
     clearInterval(this.reloj);
     if (this.cerrado || !this.state.cmd) return;
-    const t = (this.oido || '').trim(), p = this.pt || {};
-    this.oido = '';
-    if (silencio) return;
-    if (p.corto) { this.setCmd({ mode: 'idle', text: '', hint: this.state.lang === 'en' ? 'Hold the mic to talk, release to send' : 'Mantén apretado el micrófono para hablar y suelta para enviar' }); return; }
-    if (p.cancel) { this.setCmd({ mode: 'idle', text: '', hint: this.state.lang === 'en' ? 'Cancelled' : 'Cancelado' }); return; }
-    if (!t) { this.setCmd({ mode: 'idle', text: '', hint: this.state.lang === 'en' ? 'I didn\'t hear anything. Hold the mic and talk' : 'No te escuché. Mantén apretado y habla' }); return; }
+    const t = (this.oido || '').trim(), p = this.pt || {}, en = this.state.lang === 'en';
+    this.oido = ''; this.pt = null;
+    if (p.corto) { this.setCmd({ mode: 'idle', text: '', hint: en ? 'Hold the mic to talk, release to send' : 'Mantén apretado el micrófono para hablar y suelta para enviar' }); return; }
+    if (p.cancel) { this.setCmd({ mode: 'idle', text: '', hint: en ? 'Cancelled' : 'Cancelado' }); return; }
+    if (!t) { this.setCmd({ mode: 'idle', text: '', hint: en ? 'I didn\'t hear anything. Try again' : 'No te escuché. Inténtalo otra vez' }); return; }
     this.setCmd({ hint: '' }); this.runText(t);
   }
   teclado() { if (this.pt) this.pt.on = false; // sin micrófono dentro de la app: abre el teclado para dictar con su micrófono
@@ -3498,8 +3521,8 @@ class Component extends PC {
       openCmd: () => this.openCmd(), hasCmd: !!s.cmd, closeCmd: () => this.closeCmd(), cmdBye: s.cmdBye ? 'bye' : '',
       cmdListening: (cm.mode === 'listening') || cm.mode === 'hold', cmdLoop: cm.mode !== 'press' && cm.mode !== 'pressed', cmdPress: cm.mode === 'press' || cm.mode === 'pressed', cmdFlash: cm.mode === 'pressed',
       cmdIdle: cm.mode === 'idle' && !cm.text && !cm.nomic, cmdNomic: cm.mode === 'nomic', cmdMiss: !!cm.miss,
-      cmdStatus: (s.lang === 'en' ? { listening: 'Listening…', hold: 'Listening… release to send', press: 'Searching…', pressed: 'Searching…', idle: 'Hold the mic and talk', nomic: 'Type what you need' } : { listening: 'Te escucho…', hold: 'Te escucho… suelta para enviar', press: 'Buscando…', pressed: 'Buscando…', idle: 'Mantén apretado el micrófono y habla', nomic: 'Escribe lo que buscas' })[cm.mode] || '', cmdText: cm.text || '', hasCmdText: !!cm.text,
-      sug: SUG.map((t) => ({ t, go: () => this.dictar(t) })), noop: (e) => { try { e.preventDefault(); } catch (x) {} }, micDown: (e) => this.micDown(e), micMove: (e) => this.micMove(e), micUp: () => this.micUp(), micBg: cm.mode === 'hold' ? (cm.cancelar ? '#5a6660' : '#ff4d5e') : G, micScale: cm.mode === 'hold' ? 'scale(1.14)' : 'scale(1)', cmdHold: cm.mode === 'hold', holdOff: cm.mode !== 'hold', cmdHint: cm.hint || '', hasHint: !!cm.hint, holdTime: (() => { const z = Math.max(0, Math.floor(((cm.t || cm.t0 || 0) - (cm.t0 || 0)) / 1000)); return '0:' + String(z).padStart(2, '0'); })(), txSlide: cm.cancelar ? (s.lang === 'en' ? 'Release to cancel' : 'Suelta para cancelar') : (s.lang === 'en' ? '‹ Slide to cancel' : '‹ Desliza para cancelar'), txNomic2: (({ claude: 'Dentro de Claude el iPhone no da el micrófono. Ábrela en Safari: betongreen-us.github.io/betongreen', icono: 'Desde el ícono de la pantalla de inicio el iPhone no da el micrófono. Ábrela en Safari.', noapi: 'Este navegador no tiene reconocimiento de voz. Ábrela en Safari o Chrome.', 'not-allowed': 'El micrófono está bloqueado para esta página. En Safari toca «aA» en la barra › Ajustes del sitio web › Micrófono › Permitir, y recarga.', 'service-not-allowed': 'Falta activar el dictado del iPhone: Ajustes › General › Teclado › Activar dictado (y Siri). Luego recarga.', 'audio-capture': 'No encontré el micrófono. Cierra otras apps que lo estén usando y recarga.' })[cm.why] || 'El micrófono no arrancó.') + ' Mientras tanto, usa el 🎤 de tu teclado y envía.' + ' [' + (cm.why || '?') + ']', cmdNomic2: !!cm.nomic,
+      cmdStatus: (s.lang === 'en' ? { listening: 'Listening…', hold: cm.tap ? 'Listening… tap to send' : 'Listening… release to send', press: 'Searching…', pressed: 'Searching…', idle: cm.tap ? 'Tap the mic and talk' : 'Hold the mic and talk', nomic: 'Type what you need' } : { listening: 'Te escucho…', hold: cm.tap ? 'Te escucho… toca para enviar' : 'Te escucho… suelta para enviar', press: 'Buscando…', pressed: 'Buscando…', idle: cm.tap ? 'Toca el micrófono y habla' : 'Mantén apretado el micrófono y habla', nomic: 'Escribe lo que buscas' })[cm.mode] || '', cmdText: cm.text || '', hasCmdText: !!cm.text,
+      sug: SUG.map((t) => ({ t, go: () => this.dictar(t) })), noop: (e) => { try { e.preventDefault(); } catch (x) {} }, micDown: (e) => this.micDown(e), micMove: (e) => this.micMove(e), micUp: () => this.micUp(), micTouch: () => this.micTouch(), micClick: () => this.micClick(), micBg: cm.mode === 'hold' ? (cm.cancelar ? '#5a6660' : '#ff4d5e') : G, micScale: cm.mode === 'hold' ? 'scale(1.14)' : 'scale(1)', cmdHold: cm.mode === 'hold', holdOff: cm.mode !== 'hold', cmdHint: cm.hint || '', hasHint: !!cm.hint, holdTime: (() => { const z = Math.max(0, Math.floor(((cm.t || cm.t0 || 0) - (cm.t0 || 0)) / 1000)); return '0:' + String(z).padStart(2, '0'); })(), txSlide: cm.tap ? (s.lang === 'en' ? 'Tap the mic to send' : 'Toca el micrófono para enviar') : cm.cancelar ? (s.lang === 'en' ? 'Release to cancel' : 'Suelta para cancelar') : (s.lang === 'en' ? '‹ Slide to cancel' : '‹ Desliza para cancelar'), txNomic2: (({ claude: 'Dentro de Claude el iPhone no da el micrófono. Ábrela en Safari: betongreen-us.github.io/betongreen', icono: 'Desde el ícono de la pantalla de inicio el iPhone no da el micrófono. Ábrela en Safari.', noapi: 'Este navegador no tiene reconocimiento de voz. Ábrela en Safari o Chrome.', 'not-allowed': 'El micrófono está bloqueado para esta página. En Safari toca «aA» en la barra › Ajustes del sitio web › Micrófono › Permitir, y recarga.', 'service-not-allowed': 'Falta activar el dictado del iPhone: Ajustes › General › Teclado › Activar dictado (y Siri). Luego recarga.', 'audio-capture': 'No encontré el micrófono. Cierra otras apps que lo estén usando y recarga.' })[cm.why] || 'El micrófono no arrancó.') + ' Mientras tanto, usa el 🎤 de tu teclado y envía.' + ' [' + (cm.why || '?') + ']', cmdNomic2: !!cm.nomic,
       onType: (e) => { this.inputVal = e && e.target ? e.target.value : ''; }, onKey: (e) => { if (e && e.key === 'Enter' && this.inputVal.trim()) { const t = this.inputVal; e.target.value = ''; this.inputVal = ''; this.runText(t); } },
       send: () => { if (this.inputVal.trim()) { const t = this.inputVal; this.inputVal = ''; this.runText(t); } },
       hasToast: !!s.toast && !s.cmd && !scan, toast: s.toast || '', closeToast: () => this.setState({ toast: null }),
