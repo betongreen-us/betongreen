@@ -2463,7 +2463,7 @@ const BAKED2 = [["Bundesliga","2026-12-11","14:30","Hamburg","Schalke 04",1.67,1
     'Anotar en mi bankroll': 'Log in my bankroll', 'Análisis del partido': 'Match analysis', 'Buscar': 'Search', 'Buscar hablando': 'Search by voice', 'Cerrar': 'Close', 'El gato de Bet on Green': 'The Bet on Green cat', 'El gato te escucha': 'The cat is listening',
     'Equipo, liga o «el mejor de la Champions»': 'Team, league or "best Champions match"', 'Mantén apretado para hablar': 'Hold to talk', 'O escríbelo aquí…': 'Or type it here…', 'Ocultar avisos': 'Hide alerts', 'Perfil y ajustes': 'Profile and settings', 'Qué opina el gato': 'What the cat thinks', 'Hablar': 'Talk',
     'El gato aprieta el botón': 'The cat presses the button',
-    'Avisos en el teléfono': 'Phone alerts', 'En vivo': 'Live', 'Hoy en juego': 'Today\'s matches', '✓ Se cumplió': '✓ Hit', '✗ No se cumplió': '✗ Missed', 'Se confirma al final': 'Confirmed at full time', 'Por ahora no va': 'Not there yet', 'Por ahora va bien': 'On track so far', 'En juego': 'In play', 'Descanso': 'Half-time', 'Final': 'Full time', 'Falta 1 gol': '1 goal to go', 'Falta 1 córner': '1 corner to go', 'Activar': 'Turn on', 'Probar': 'Test', 'Activando…': 'Turning on…',
+    'Avisos en el teléfono': 'Phone alerts', 'Tiros': 'Shots', 'Jugadores': 'Players', 'Tiros esperados según lo que tira cada equipo y lo que concede el rival (últimos 10).': 'Expected shots based on what each team takes and what the opponent concedes (last 10).', 'Solo titulares probables. Si el jugador no sale de titular, la línea no cuenta. Se confirma ~1 hora antes con la alineación.': 'Probable starters only. If the player does not start, the line does not count. Confirmed ~1 hour before with the lineup.', 'En vivo': 'Live', 'Hoy en juego': 'Today\'s matches', '✓ Se cumplió': '✓ Hit', '✗ No se cumplió': '✗ Missed', 'Se confirma al final': 'Confirmed at full time', 'Por ahora no va': 'Not there yet', 'Por ahora va bien': 'On track so far', 'En juego': 'In play', 'Descanso': 'Half-time', 'Final': 'Full time', 'Falta 1 gol': '1 goal to go', 'Falta 1 córner': '1 corner to go', 'Activar': 'Turn on', 'Probar': 'Test', 'Activando…': 'Turning on…',
     'Ábrela en betongreen-us.github.io para activarlos': 'Open it at betongreen-us.github.io to turn them on',
     'En iPhone: Compartir › Agregar a pantalla de inicio, ábrela desde el ícono y actívalos aquí': 'On iPhone: Share › Add to Home Screen, open it from the icon and turn them on here',
     'Este navegador no los permite': 'This browser does not support them', 'Bloqueados: actívalos en Ajustes › Notificaciones': 'Blocked: turn them on in Settings › Notifications',
@@ -2481,6 +2481,12 @@ const BAKED2 = [["Bundesliga","2026-12-11","14:30","Hamburg","Schalke 04",1.67,1
     [/Empiezan? en (\d+) min: /g, 'Starts in $1 min: '], [/^Empieza (.+) a las /, '$1 starts at '], [/Lo más firme: /g, 'Strongest: '], [/\bforma (\d+\/\d+)/g, 'form $1'],
     [/^Hoy tienes (\d+) partidos?/, 'You have $1 matches today'], [/^Hoy tienes /, 'Today you have '],
     [/[Gg]oles esperados/g, (m) => m[0] === 'G' ? 'Expected goals' : 'expected goals'], [/goles esp\./g, 'xG'],
+    [/ 1\+ tiro a puerta$/, ' 1+ shot on target'], [/ (\d+)\+ tiros a puerta$/, ' $1+ shots on target'], [/ 1\+ tiro$/, ' 1+ shot'], [/ (\d+)\+ tiros$/, ' $1+ shots'],
+    [/^Más de ([\d.]+) tiros a puerta en el partido$/, 'Over $1 shots on target in the match'], [/^Más de ([\d.]+) tiros en el partido$/, 'Over $1 shots in the match'],
+    [/ marca \(cualquier momento\)$/, ' anytime goalscorer'], [/^Titular (\d+) de 5 · /, 'Started $1 of 5 · '], [/ · 1\+ tiro en (\d+) de sus últimos (\d+)/, ' · 1+ shot in $1 of last $2'],
+    [/ · 2\+ tiros en (\d+) de (\d+)/, ' · 2+ shots in $1 of $2'], [/ · a puerta en (\d+) de (\d+)/, ' · on target in $1 of $2'], [/ · marcó en (\d+) de sus últimos (\d+)/, ' · scored in $1 of last $2'], [/ · prom ([\d.]+)/, ' · avg $1'],
+    [/^Espera ([\d.]+) tiros · tira ([\d.]+) por partido · (.+) concede ([\d.]+)$/, 'Expects $1 shots · takes $2 per match · $3 concedes $4'], [/^Espera ([\d.]+) a puerta · promedia ([\d.]+) \(últ\. 10\)$/, 'Expects $1 on target · averages $2 (last 10)'],
+    [/^Se esperan ([\d.]+) tiros a puerta entre los dos$/, '$1 shots on target expected in total'], [/^Se esperan ([\d.]+) tiros entre los dos$/, '$1 shots expected in total'],
     [/Ambos marcan: Sí/g, 'Both teams to score: Yes'], [/Ambos marcan: No/g, 'Both teams to score: No'], [/Ambos marcan/g, 'Both teams to score'],
     [/Gol en el 2\.º tiempo/g, 'Goal in the 2nd half'], [/Gol en el 1\.er tiempo/g, 'Goal in the 1st half'],
     [/ marca en el 2\.º tiempo/g, ' to score in the 2nd half'], [/ marca en el 1\.er tiempo/g, ' to score in the 1st half'],
@@ -3094,9 +3100,10 @@ class Component extends PC {
                   <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8fa196" stroke-width="2.2" aria-hidden="true" style="transform:${g.rot}"><path d="M6 9l6 6 6-6"></path></svg>
                 </button>
                 <div class="acc" style="grid-template-rows:${g.rows}"><div>
+                  ${(g.hasNota) ? html`<span style="display:block;padding:8px 16px 10px;border-top:1px solid #18211c;font-size:11.5px;color:#8fa196;line-height:1.4">${g.nota}</span>` : null}
                   ${(g.lines || []).map((l) => html`
                     <button class="tap" onClick="${l.toggle}" aria-pressed="${l.on}" style="width:100%;display:flex;align-items:center;gap:12px;padding:10px 16px;border:0;border-top:1px solid #18211c;background:${l.bg};color:#eef4f0;cursor:pointer;font:inherit;text-align:left;transition:background .25s">
-                      <span style="flex:1;min-width:0;font-size:13.5px;font-weight:600">${l.sel}</span>
+                      <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:13.5px;font-weight:600">${l.sel}</span>${(l.hasWhy) ? html`<span style="font-size:11px;color:#8fa196;line-height:1.35">${l.why}</span>` : null}</span>
                       <span style="width:64px;height:6px;border-radius:3px;background:#1a2a21;overflow:hidden;flex:none"><span style="display:block;height:100%;width:${l.p}%;background:${l.bc}"></span></span>
                       <span class="num" style="width:44px;text-align:right;font-size:15px;font-weight:700;color:${l.pc}">${l.p}%</span>
                       <span style="width:22px;height:22px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid ${l.cb};background:${l.cbg};color:#03140a;font-size:14px;font-weight:800">${l.mark}</span>
@@ -3287,7 +3294,7 @@ class Component extends PC {
   build() {
     const LK = { 'La Liga': 'laliga', 'Premier League': 'premier', 'Serie A': 'seriea', 'Bundesliga': 'bundesliga', 'Ligue 1': 'ligue1', 'MLS': 'mls', 'Liga MX': 'ligamx', 'Champions League': 'ucl' };
     return DATA.map((r, i) => {
-      const m = { i, liga: r[0], lk: LK[r[0]], fecha: r[1], hora: r[2], home: r[3], away: r[4], gl: r[5], gv: r[6], cl: r[7] || 4.5, cv: r[8] || 4, fH: r[9] || '', fA: r[10] || '', sh: r[11] || [1.3, 1.3], sa: r[12] || [1.2, 1.4], h2h: r[13] || [] };
+      const m = { i, liga: r[0], lk: LK[r[0]], fecha: r[1], hora: r[2], home: r[3], away: r[4], gl: r[5], gv: r[6], cl: r[7] || 4.5, cv: r[8] || 4, fH: r[9] || '', fA: r[10] || '', sh: r[11] || [1.3, 1.3], sa: r[12] || [1.2, 1.4], h2h: r[13] || [], tp: r[15] || null };
       m.lines = r[14].map((l) => { const x = this.lab(l[0], l[1], m); return { mk: l[0], sel: l[1], p: l[2], c: l[3], forma: l[4], h2h: l[5], label: x[0], short: x[1], g: x[2] }; });
       m.best = m.lines[0];
       return m;
@@ -3600,14 +3607,41 @@ class Component extends PC {
       let gmax = 0; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) gmax = Math.max(gmax, md.A[i] * md.B[j]);
       const grid = [0, 1, 2, 3, 4].map((i) => ({ i, cells: [0, 1, 2, 3, 4].map((j) => { const w = md.A[i] * md.B[j], r = w / gmax, isTop = i === md.top[0] && j === md.top[1];
         return { p: Math.round(w * 100) + '%', bg: 'rgba(29,255,138,' + (0.06 + r * 0.6).toFixed(2) + ')', fg: r > 0.55 ? '#03140a' : '#cfe0d6', sh: isTop ? '0 0 0 2px #ffffff' : 'none' }; }) }));
-      const MK = { re: 'Resultado', go: 'Goles', mi: 'Mitades', co: 'Córners' };
-      const groups = ['re', 'go', 'mi', 'co'].map((g) => {
-        const eng = m.lines.filter((l) => l.g === g).map((l) => ({ label: l.label, p: l.p, star: true, c: l.c }));
-        const mod = md.lines.filter((l) => l.g === g && !eng.some((e) => e.label === l.label)).map((l) => ({ label: l.label, p: l.p, star: false }));
+      const MK = { re: 'Resultado', go: 'Goles', mi: 'Mitades', co: 'Córners', ti: 'Tiros', ju: 'Jugadores' };
+      // ---- tiros y jugadores (motor de tiros; probabilidades calibradas con la temporada 2025/26) ----
+      const nbGe = (mu, r, k) => { if (k <= 0) return 1; if (mu <= 0) return 0; const p = r / (r + mu); let t = Math.pow(p, r), s = 0; for (let i = 0; i < k; i++) { s += t; t = t * (i + r) / (i + 1) * (1 - p); } return Math.max(0, Math.min(1, 1 - s)); };
+      const xg = [];
+      const tp = m.tp;
+      if (tp && tp.eq) {
+        const [th, ta, ph, pa] = tp.eq.map(Number), pr = tp.prom || [];
+        const linea = (mu, r, objetivo) => { let best = null; for (let k = 1; k < 45; k++) { const p = nbGe(mu, r, k); if (p >= objetivo) best = { k, p }; else break; } return best; };
+        const add = (mu, r, txt, why) => { [0.85, 0.72].forEach((o) => { const b = linea(mu, r, o); if (b && !xg.some((x) => x.label === txt(b.k))) xg.push({ label: txt(b.k), p: Math.round(b.p * 100), why }); }); };
+        add(th, 14.9, (k) => m.home + ' ' + k + (k === 1 ? '+ tiro' : '+ tiros'), 'Espera ' + th.toFixed(1) + ' tiros · tira ' + pr[0] + ' por partido · ' + m.away + ' concede ' + pr[5]);
+        add(ta, 14.9, (k) => m.away + ' ' + k + (k === 1 ? '+ tiro' : '+ tiros'), 'Espera ' + ta.toFixed(1) + ' tiros · tira ' + pr[1] + ' por partido · ' + m.home + ' concede ' + pr[4]);
+        add(ph, 18.2, (k) => m.home + ' ' + k + (k === 1 ? '+ tiro a puerta' : '+ tiros a puerta'), 'Espera ' + ph.toFixed(1) + ' a puerta · promedia ' + pr[2] + ' (últ. 10)');
+        add(pa, 18.2, (k) => m.away + ' ' + k + (k === 1 ? '+ tiro a puerta' : '+ tiros a puerta'), 'Espera ' + pa.toFixed(1) + ' a puerta · promedia ' + pr[3] + ' (últ. 10)');
+        add(th + ta, 47.6, (k) => 'Más de ' + (k - 0.5) + ' tiros en el partido', 'Se esperan ' + (th + ta).toFixed(1) + ' tiros entre los dos');
+        add(ph + pa, 43.5, (k) => 'Más de ' + (k - 0.5) + ' tiros a puerta en el partido', 'Se esperan ' + (ph + pa).toFixed(1) + ' tiros a puerta entre los dos');
+      }
+      const ju = [];
+      if (tp && tp.jug) for (const j of tp.jug) {
+        const [nom, lado, tit5, n, p1, p2, pp1, pg, h1, h2, hp1, hg, avg] = j;
+        const eqn = lado === 'L' ? m.home : m.away, base = 'Titular ' + tit5 + ' de 5 · ' + eqn;
+        if (p1 >= 70) ju.push({ label: nom + ' 1+ tiro', p: p1, why: base + ' · 1+ tiro en ' + h1 + ' de sus últimos ' + n + ' · prom ' + avg });
+        if (p2 >= 55) ju.push({ label: nom + ' 2+ tiros', p: p2, why: base + ' · 2+ tiros en ' + h2 + ' de ' + n + ' · prom ' + avg });
+        if (pp1 >= 55) ju.push({ label: nom + ' 1+ tiro a puerta', p: pp1, why: base + ' · a puerta en ' + hp1 + ' de ' + n });
+        if (pg >= 25) ju.push({ label: nom + ' marca (cualquier momento)', p: pg, why: base + ' · marcó en ' + hg + ' de sus últimos ' + n });
+      }
+      ju.sort((a, b) => b.p - a.p);
+      const extraG = { ti: xg.sort((a, b) => b.p - a.p), ju: ju.slice(0, 16) };
+      const NOTA = { ti: 'Tiros esperados según lo que tira cada equipo y lo que concede el rival (últimos 10).', ju: 'Solo titulares probables. Si el jugador no sale de titular, la línea no cuenta. Se confirma ~1 hora antes con la alineación.' };
+      const groups = ['re', 'go', 'mi', 'co', 'ti', 'ju'].filter((g) => !extraG[g] || extraG[g].length).map((g) => {
+        const eng = extraG[g] ? [] : m.lines.filter((l) => l.g === g).map((l) => ({ label: l.label, p: l.p, star: true, c: l.c }));
+        const mod = extraG[g] ? extraG[g].map((l) => ({ label: l.label, p: l.p, star: false, why: l.why })) : md.lines.filter((l) => l.g === g && !eng.some((e) => e.label === l.label)).map((l) => ({ label: l.label, p: l.p, star: false }));
         const ls = eng.concat(mod), exp = !!s.open[g];
-        return { name: MK[g], n: ls.length, exp: exp ? 'true' : 'false', rows: exp ? '1fr' : '0fr', rot: exp ? 'rotate(180deg)' : 'none', toggle: () => this.setState({ open: { ...s.open, [g]: !s.open[g] } }),
+        return { name: MK[g], nota: NOTA[g] || '', hasNota: !!NOTA[g], n: ls.length, exp: exp ? 'true' : 'false', rows: exp ? '1fr' : '0fr', rot: exp ? 'rotate(180deg)' : 'none', toggle: () => this.setState({ open: { ...s.open, [g]: !s.open[g] } }),
           lines: ls.map((l) => { const id = m.i + '|' + l.label, on = inSlip(id);
-            return { sel: (l.star ? '★ ' : '') + l.label, p: l.p, on: on ? 'true' : 'false', toggle: toggleIt({ id, p: l.p }), bg: on ? '#0f2a1b' : 'transparent', bc: l.p >= 75 ? G : l.p >= 60 ? '#2f8a57' : '#3a4a41', pc: l.p >= 75 ? G : l.p >= 60 ? '#cfe0d6' : '#73867b', mark: on ? '✓' : '', cb: on ? G : '#2b3b32', cbg: on ? G : 'transparent' }; }) }; });
+            return { sel: (l.star ? '★ ' : '') + l.label, why: l.why || '', hasWhy: !!l.why, p: l.p, on: on ? 'true' : 'false', toggle: toggleIt({ id, p: l.p }), bg: on ? '#0f2a1b' : 'transparent', bc: l.p >= 75 ? G : l.p >= 60 ? '#2f8a57' : '#3a4a41', pc: l.p >= 75 ? G : l.p >= 60 ? '#cfe0d6' : '#73867b', mark: on ? '✓' : '', cb: on ? G : '#2b3b32', cbg: on ? G : 'transparent' }; }) }; });
       const RC = { G: ['#1dff8a', '#03140a'], E: ['#4a5a51', '#eef4f0'], P: ['#ff4d5e', '#ffffff'] };
       const form = (f) => (f || '').split('').map((r, k) => ({ r, bg: RC[r][0], fg: RC[r][1], dl: (k * 0.05) + 's' }));
       const st = (k, v, lg, mxv, col) => ({ k, v: Number(v).toFixed(1), lg: lg.toFixed(1), w: Math.min(100, v / mxv * 100) + '%', lw: Math.min(100, lg / mxv * 100) + '%', c: col });
